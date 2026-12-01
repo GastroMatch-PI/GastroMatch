@@ -1,5 +1,6 @@
 package com.gastromatch.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
@@ -124,11 +125,31 @@ public class RestauranteService {
         var pagina = restauranteRepository.findAll(
                 RestauranteSpecs.comFiltros(texto, cidade, bairro, estado), pageable);
         List<Restaurante> restaurantes = pagina.getContent();
-        Map<Integer, String> imagens = imagensPorRestaurante(
-                restaurantes.stream().map(Restaurante::getId).toList());
-        return PaginaResponse.de(pagina.map(r -> {
-            return RestauranteResumoResponse.de(r, imagens.get(r.getId()));
-        }));
+        List<Integer> idsRestaurante = restaurantes.stream().map(Restaurante::getId).toList();
+        Map<Integer, String> imagens = imagensPorRestaurante(idsRestaurante);
+        Map<Integer, List<ChefResumoResponse>> chefsPorRestaurante = new HashMap<>();
+        if (!idsRestaurante.isEmpty()) {
+            List<Chef> chefs = chefRepository.findByRestauranteIdInOrderByIdAsc(idsRestaurante);
+            Map<Integer, Usuario> usuariosPorProfissional = new HashMap<>();
+            List<Integer> idsProfissional = chefs.stream()
+                    .map(c -> c.getProfissional().getId()).distinct().toList();
+            if (!idsProfissional.isEmpty()) {
+                for (Usuario usuario : usuarioRepository.findByIdProfissionalIn(idsProfissional)) {
+                    usuariosPorProfissional.put(usuario.getIdProfissional(), usuario);
+                }
+            }
+            for (Chef chef : chefs) {
+                Integer idRestaurante = chef.getRestaurante().getId();
+                Usuario usuario = usuariosPorProfissional.get(chef.getProfissional().getId());
+                ChefResumoResponse resumo = ChefResumoResponse.de(
+                        chef,
+                        usuario == null ? null : usuario.getUsername(),
+                        usuario == null ? null : usuario.getCapa());
+                chefsPorRestaurante.computeIfAbsent(idRestaurante, ignorado -> new ArrayList<>()).add(resumo);
+            }
+        }
+        return PaginaResponse.de(pagina.map(r -> RestauranteResumoResponse.de(
+                r, imagens.get(r.getId()), chefsPorRestaurante.getOrDefault(r.getId(), List.of()))));
     }
 
     /** Página do restaurante com os chefs que trabalham nele. */
@@ -138,10 +159,21 @@ public class RestauranteService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO));
 
         List<Chef> chefs = chefRepository.findByRestauranteIdOrderByIdAsc(id);
-        Map<Integer, String> usernames = UsernamesPorProfissional.buscar(usuarioRepository,
-                chefs.stream().map(c -> c.getProfissional().getId()).toList());
+        Map<Integer, Usuario> usuariosPorProfissional = new HashMap<>();
+        List<Integer> idsProfissional = chefs.stream()
+                .map(c -> c.getProfissional().getId()).distinct().toList();
+        if (!idsProfissional.isEmpty()) {
+            for (Usuario usuario : usuarioRepository.findByIdProfissionalIn(idsProfissional)) {
+                usuariosPorProfissional.put(usuario.getIdProfissional(), usuario);
+            }
+        }
         List<ChefResumoResponse> resumos = chefs.stream()
-                .map(c -> ChefResumoResponse.de(c, usernames.get(c.getProfissional().getId())))
+                .map(c -> {
+                    Usuario usuario = usuariosPorProfissional.get(c.getProfissional().getId());
+                    return ChefResumoResponse.de(c,
+                            usuario == null ? null : usuario.getUsername(),
+                            usuario == null ? null : usuario.getCapa());
+                })
                 .toList();
         return RestauranteDetalheResponse.de(
                 RestauranteResumoResponse.de(restaurante,

@@ -1,5 +1,6 @@
 package com.gastromatch.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,4 +33,8 @@ public interface ChefRepository extends JpaRepository<Chef, Integer> {
     // Chefs que trabalham em um restaurante.
     @EntityGraph(attributePaths = {"profissional"})
     List<Chef> findByRestauranteIdOrderByIdAsc(Integer idRestaurante);
+
+    // Chefs associados a uma página de restaurantes, para montar a listagem sem uma consulta por card.
+    @EntityGraph(attributePaths = {"profissional", "restaurante"})
+    List<Chef> findByRestauranteIdInOrderByIdAsc(Collection<Integer> idsRestaurante);
 }

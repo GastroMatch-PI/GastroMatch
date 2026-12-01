@@ -59,7 +59,7 @@ export default function Chef() {
           ) : !restaurante.dados ? (
             <Carregando lento={restaurante.lento} texto="Carregando restaurante" />
           ) : (
-            <CardRestaurante restaurante={restaurante.dados} />
+            <CardRestaurante restaurante={restaurante.dados} variante="carrossel" />
           )}
         </section>
       )}
