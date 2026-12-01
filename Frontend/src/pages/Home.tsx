@@ -344,40 +344,20 @@ export default function Home() {
       </section>
 
       <Reveal>
-  <section
-    id="comunidade"
-    className="relative isolate overflow-hidden rounded-[2.25rem] bg-terra p-8 sm:p-14"
-  >
-    <img
-src={`${import.meta.env.BASE_URL}images/gastromatch-comunidade.jpg`}  alt=""
-  aria-hidden="true"
-  className="absolute inset-0 z-0 h-full w-full object-cover object-center"
-/>
-    <div
-      className="absolute inset-0 z-10 bg-black/40"
-      aria-hidden="true"
-    />
-
-    <h2 className="relative z-20 max-w-3xl font-display text-[clamp(2.25rem,7vw,5.5rem)] font-extrabold uppercase leading-[0.95] tracking-tight text-white">
-      Quem cozinha por trás da receita
-    </h2>
-
-    <div className="relative z-20 mt-8 flex flex-wrap items-center justify-between gap-4">
-      <p className="max-w-sm text-sm font-semibold text-white">
-        Conheça chefs, nutricionistas e restaurantes cadastrados, ou crie o seu
-        perfil.
-      </p>
-
-      <Link
-        to="/profissionais"
-        className="inline-flex items-center gap-2 rounded-full bg-black px-7 py-3.5 text-sm font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
-      >
-        Ver diretório
-        <ArrowRight size={16} />
-      </Link>
-    </div>
-  </section>
-</Reveal>
+        <Link
+          id="comunidade"
+          to="/onboarding"
+          aria-label="Cadastre-se como chef ou nutricionista no GastroMatch"
+          className="block overflow-hidden rounded-[2.25rem] outline-none transition duration-300 hover:-translate-y-1 hover:shadow-lift focus-visible:ring-4 focus-visible:ring-terra/40"
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}images/banner-cadastro-profissionais-v2.jpg`}
+            alt="Divulgue-se no GastroMatch: chefs e nutricionistas podem cadastrar seu perfil profissional."
+            className="block h-auto max-h-[24rem] w-full object-contain"
+            loading="lazy"
+          />
+        </Link>
+      </Reveal>
     </div>
   )
 }

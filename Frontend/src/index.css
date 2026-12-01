@@ -122,6 +122,13 @@ select option { background: #15110e; color: #f7efe8; }
   border-radius: inherit;
   object-fit: cover;
 }
+.restaurant-promo-card--carousel .restaurant-promo-visual {
+  background: #f7eee8;
+}
+.restaurant-promo-card--carousel .restaurant-promo-image {
+  object-fit: cover;
+  object-position: center;
+}
 .restaurant-promo-image-shade {
   position: absolute;
   inset: 0;

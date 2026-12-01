@@ -1,6 +1,7 @@
 package com.gastromatch.service;
 
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.data.domain.Pageable;
@@ -123,11 +124,10 @@ public class RestauranteService {
         var pagina = restauranteRepository.findAll(
                 RestauranteSpecs.comFiltros(texto, cidade, bairro, estado), pageable);
         List<Restaurante> restaurantes = pagina.getContent();
-        Map<Integer, Usuario> usuarios = usuariosPorProfissional(restaurantes.stream()
-                .map(r -> r.getProfissional().getId()).toList());
+        Map<Integer, String> imagens = imagensPorRestaurante(
+                restaurantes.stream().map(Restaurante::getId).toList());
         return PaginaResponse.de(pagina.map(r -> {
-            Usuario usuario = usuarios.get(r.getProfissional().getId());
-            return RestauranteResumoResponse.de(r, usuario == null ? null : usuario.getCapa());
+            return RestauranteResumoResponse.de(r, imagens.get(r.getId()));
         }));
     }
 
@@ -143,14 +143,19 @@ public class RestauranteService {
         List<ChefResumoResponse> resumos = chefs.stream()
                 .map(c -> ChefResumoResponse.de(c, usernames.get(c.getProfissional().getId())))
                 .toList();
-        Usuario dono = usuarioRepository.findByIdProfissional(restaurante.getProfissional().getId()).orElse(null);
         return RestauranteDetalheResponse.de(
-                RestauranteResumoResponse.de(restaurante, dono == null ? null : dono.getCapa()), resumos);
+                RestauranteResumoResponse.de(restaurante,
+                        imagensPorRestaurante(List.of(restaurante.getId())).get(restaurante.getId())), resumos);
     }
 
-    private Map<Integer, Usuario> usuariosPorProfissional(List<Integer> ids) {
+    private Map<Integer, String> imagensPorRestaurante(List<Integer> ids) {
         if (ids.isEmpty()) return Map.of();
-        return usuarioRepository.findByIdProfissionalIn(ids).stream()
-                .collect(java.util.stream.Collectors.toMap(Usuario::getIdProfissional, u -> u));
+        Map<Integer, String> imagens = new HashMap<>();
+        for (Object[] linha : restauranteRepository.buscarImagensOrdenadas(ids)) {
+            Integer restauranteId = ((Number) linha[0]).intValue();
+            String url = (String) linha[1];
+            if (url != null && !url.isBlank()) imagens.putIfAbsent(restauranteId, url);
+        }
+        return imagens;
     }
 }
