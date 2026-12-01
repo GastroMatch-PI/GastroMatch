@@ -13,7 +13,7 @@ export type Especializacao = 'CONFEITARIA' | 'PANIFICACAO' | 'CARNES' | 'MASSAS'
 export type UnidadeMedida = 'G' | 'ML' | 'UNIDADE' | 'XICARA'
 export type TipoDica = 'DICA' | 'ERRO_COMUM'
 
-export type ChefResumo = { id: number; username: string; especializacao?: Especializacao | null }
+export type ChefResumo = { id: number; username: string | null; especializacao?: Especializacao | null; foto?: string | null }
 
 export type ReceitaResumo = {
   id: number; nome: string; descricao?: string | null; imagem?: string | null
@@ -54,7 +54,7 @@ export type EnderecoRestaurante = {
   nome: string; bio?: string | null; imagem?: string | null; numero?: number | null; rua?: string | null; cep?: string | null
   bairro?: string | null; cidade?: string | null; estado?: string | null; latitude?: number | null; longitude?: number | null
 }
-export type RestauranteResumo = EnderecoRestaurante & { id: number }
+export type RestauranteResumo = EnderecoRestaurante & { id: number; chefs?: ChefResumo[] }
 export type RestauranteDetalhe = RestauranteResumo & { chefs: ChefResumo[] }
 export type RestauranteMe = RestauranteResumo & { idProfissional: number; cnpj: string }
 

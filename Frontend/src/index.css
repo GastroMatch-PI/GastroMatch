@@ -122,19 +122,94 @@ select option { background: #15110e; color: #f7efe8; }
   border-radius: inherit;
   object-fit: cover;
 }
-.restaurant-promo-card--carousel .restaurant-promo-visual {
-  background: #f7eee8;
-}
-.restaurant-promo-card--carousel .restaurant-promo-image {
-  object-fit: cover;
-  object-position: center;
-}
 .restaurant-promo-image-shade {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(145deg, rgb(10 8 7 / 0.08), rgb(10 8 7 / 0.3));
   pointer-events: none;
+}
+.chef-responsavel-foto {
+  transform: perspective(900px) rotateX(var(--chef-rotate-x, 0deg)) rotateY(var(--chef-rotate-y, 0deg)) translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 140ms ease-out, box-shadow 350ms ease;
+}
+.chef-responsavel-link:hover .chef-responsavel-foto,
+.chef-responsavel-link:focus-visible .chef-responsavel-foto {
+  transform: perspective(900px) rotateX(var(--chef-rotate-x, 0deg)) rotateY(var(--chef-rotate-y, 0deg)) translateZ(24px) scale(1.04);
+  box-shadow: 0 16px 28px -14px rgb(194 65 12 / 0.55);
+}
+.professional-card-frame {
+  padding: 1.5px;
+  border-radius: 1.8rem;
+  background: linear-gradient(140deg, #ffd2a6 0%, #f97316 32%, #b8400c 62%, #ff9b45 82%, #ffe0bd 100%);
+  box-shadow: 0 12px 26px -20px rgb(87 35 10 / 0.65), 0 0 0 1px rgb(194 65 12 / 0.12);
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 350ms ease;
+}
+.professional-card-frame:hover,
+.professional-card-frame:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 34px -18px rgb(87 35 10 / 0.62), 0 0 22px rgb(249 115 22 / 0.42);
+}
+.professional-card {
+  position: relative;
+  isolation: isolate;
+  height: 30rem;
+  overflow: hidden;
+  border-radius: 1.7rem;
+  background: #3b1d11;
+}
+.professional-card-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.professional-card-frame:hover .professional-card-image,
+.professional-card-frame:focus-within .professional-card-image {
+  transform: scale(1.045);
+}
+.professional-card-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(255 239 220 / 0.85);
+  background: radial-gradient(circle at 50% 34%, #c65b20, transparent 36%), linear-gradient(145deg, #35160b, #8b320d 58%, #d66a20);
+}
+.professional-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(29 13 7 / 0.02) 38%, rgb(29 13 7 / 0.08) 63%, rgb(29 13 7 / 0.24) 100%);
+  pointer-events: none;
+}
+.professional-card-frost {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 58%;
+  background: linear-gradient(to top, rgb(48 20 9 / 0.78) 0%, rgb(48 20 9 / 0.58) 56%, rgb(48 20 9 / 0.12) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(0.92);
+  backdrop-filter: blur(12px) saturate(0.92);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+  pointer-events: none;
+}
+.professional-card-info {
+  position: absolute;
+  inset-inline: 1.35rem;
+  bottom: 1.3rem;
+  z-index: 1;
+  color: #fffaf5;
+  text-shadow: 0 1px 8px rgb(16 8 4 / 0.78), 0 0 16px rgb(255 239 220 / 0.2);
 }
 @media (max-width: 639px) {
   .restaurant-promo-visual { border-radius: 1.75rem 1.75rem 0 0; }

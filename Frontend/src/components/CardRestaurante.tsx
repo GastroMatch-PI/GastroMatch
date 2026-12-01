@@ -10,7 +10,7 @@ import { Skeleton } from './Ui'
 export default function CardRestaurante({ restaurante: r, variante = 'grade', gradienteLaranja = false }: { restaurante?: RestauranteResumo; variante?: 'grade' | 'carrossel'; gradienteLaranja?: boolean }) {
   const destaque = variante === 'carrossel'
   const [falhaImagem, setFalhaImagem] = useState(false)
-  if (!r) return <Skeleton className={destaque ? 'h-72 sm:h-80' : 'h-64'} />
+  if (!r) return <Skeleton className={destaque ? 'h-72 sm:h-[34rem]' : 'h-64'} />
   const local = [r.bairro, r.cidade].filter(Boolean).join(' · ')
   const endereco = enderecoDe(r)
   const imagem = urlImagem(r.imagem)
@@ -47,9 +47,9 @@ export default function CardRestaurante({ restaurante: r, variante = 'grade', gr
     <article
       onPointerMove={acompanharMouse}
       onPointerLeave={resetarInclinacao}
-      className={`group card restaurant-promo-card ${destaque ? 'restaurant-promo-card--carousel' : ''} flex ${destaque ? 'min-h-[32rem] sm:min-h-[34rem]' : 'min-h-[24rem]'} flex-col overflow-hidden sm:flex-row ${gradienteLaranja ? 'restaurant-orange-gradient' : ''}`}
+      className={`group card restaurant-promo-card flex ${destaque ? 'min-h-[32rem] sm:h-[34rem]' : 'min-h-[24rem]'} flex-col overflow-hidden sm:flex-row ${gradienteLaranja ? 'restaurant-orange-gradient' : ''}`}
     >
-      <div className={`restaurant-promo-visual relative w-full shrink-0 sm:w-1/2 ${destaque ? 'min-h-[20rem] sm:min-h-[34rem]' : 'min-h-64 sm:min-h-[24rem]'}`}>
+      <div className={`restaurant-promo-visual relative w-full shrink-0 sm:w-1/2 ${destaque ? 'min-h-[20rem] sm:h-full' : 'min-h-64 sm:min-h-[24rem]'}`}>
         <Link to={`/restaurante/${r.id}`} aria-label={`Ver ${r.nome}`} className="restaurant-promo-image-card">
           {imagem && !falhaImagem ? (
             <img src={imagem} alt={`Fachada ou ambiente de ${r.nome}`} loading="lazy" className="restaurant-promo-image" onError={() => setFalhaImagem(true)} />
@@ -59,7 +59,7 @@ export default function CardRestaurante({ restaurante: r, variante = 'grade', gr
           <span className="restaurant-promo-image-shade" aria-hidden="true" />
         </Link>
       </div>
-      <div className="restaurant-promo-content min-w-0 w-full rounded-b-[1.75rem] bg-white p-6 text-[#241713] sm:flex sm:w-1/2 sm:flex-none sm:flex-col sm:justify-center sm:rounded-b-none sm:rounded-r-[1.75rem] sm:p-8 lg:p-9">
+      <div className="restaurant-promo-content min-h-0 min-w-0 w-full flex-1 rounded-b-[1.75rem] bg-white p-6 text-[#241713] sm:flex sm:w-1/2 sm:flex-none sm:flex-col sm:justify-center sm:rounded-b-none sm:rounded-r-[1.75rem] sm:p-8 lg:p-9">
         <div className="restaurant-promo-title border-b border-[#ecd9cd] pb-4">{titulo}</div>
         <div className="restaurant-promo-details space-y-3 pt-4">{detalhes}</div>
       </div>

@@ -7,9 +7,14 @@ import com.gastromatch.entity.enums.Especializacao;
 public record ChefResumoResponse(
         Integer id,
         String username,
-        Especializacao especializacao
+        Especializacao especializacao,
+        String foto
 ) {
     public static ChefResumoResponse de(Chef chef, String username) {
-        return new ChefResumoResponse(chef.getId(), username, chef.getEspecializacao());
+        return de(chef, username, null);
+    }
+
+    public static ChefResumoResponse de(Chef chef, String username, String foto) {
+        return new ChefResumoResponse(chef.getId(), username, chef.getEspecializacao(), foto);
     }
 }
