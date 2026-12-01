@@ -1,14 +1,81 @@
-import { useEffect, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import CardRestaurante from '../components/CardRestaurante'
+import ChefResponsavelRestaurante from '../components/ChefResponsavelRestaurante'
 import { Carregando, ErroApi, EstadoVazio, Paginacao } from '../components/Ui'
 import { qs } from '../lib/api'
-import type { Pagina, RestauranteResumo } from '../lib/apiTipos'
+import type { ChefPerfil, ChefResumo, Pagina, RestauranteResumo } from '../lib/apiTipos'
 import { useSeo } from '../lib/seo'
 import { useApi } from '../lib/useApi'
 
 const TAMANHO = 12
 const CAMPOS = [['texto', 'Nome ou descrição'], ['cidade', 'Cidade'], ['estado', 'Estado'], ['bairro', 'Bairro']] as const
+
+function RestauranteComChef({ restaurante, chef }: { restaurante: RestauranteResumo; chef?: ChefResumo }) {
+  const [chefVisivel, setChefVisivel] = useState(false)
+  const timer = useRef<number | null>(null)
+
+  const cancelarTimer = () => {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current)
+      timer.current = null
+    }
+  }
+
+  const iniciarTimer = () => {
+    cancelarTimer()
+    setChefVisivel(false)
+    timer.current = window.setTimeout(() => {
+      timer.current = null
+      setChefVisivel(true)
+    }, 5000)
+  }
+
+  const entrarNoCard = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch') {
+      cancelarTimer()
+      setChefVisivel(true)
+      return
+    }
+    iniciarTimer()
+  }
+
+  const moverNoCard = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && !chefVisivel) iniciarTimer()
+  }
+
+  const sairDoCard = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch') return
+    cancelarTimer()
+    setChefVisivel(false)
+  }
+
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current)
+  }, [])
+
+  return (
+    <div
+      className="relative"
+      onPointerEnter={entrarNoCard}
+      onPointerMove={moverNoCard}
+      onPointerLeave={sairDoCard}
+      onFocusCapture={() => setChefVisivel(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setChefVisivel(false)
+      }}
+    >
+      <CardRestaurante restaurante={restaurante} variante="carrossel" gradienteLaranja />
+      <div
+        aria-hidden={!chefVisivel}
+        className={`absolute right-4 top-1/2 z-20 w-[min(17rem,calc(100%-2rem))] -translate-y-1/2 transition-all duration-500 ${chefVisivel ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'}`}
+      >
+        <ChefResponsavelRestaurante chef={chef} ativo={chefVisivel} />
+      </div>
+    </div>
+  )
+}
 
 export default function Restaurantes() {
   useSeo({ titulo: 'Restaurantes', descricao: 'Restaurantes cadastrados no GastroMatch, com filtro por cidade, estado e bairro.' })
@@ -30,6 +97,8 @@ export default function Restaurantes() {
   const { dados, carregando, erro, lento, recarregar } = useApi<Pagina<RestauranteResumo>>(
     `/restaurantes${qs({ texto: params.get('texto'), cidade: params.get('cidade'), estado: params.get('estado'), bairro: params.get('bairro'), pagina: pagina - 1, tamanho: TAMANHO })}`,
   )
+  // Fallback do diretório público caso o endpoint de restaurantes ainda não inclua `chefs`.
+  const chefs = useApi<Pagina<ChefPerfil>>('/chefs?tamanho=50')
   const filtrando = CAMPOS.some(([k]) => params.get(k))
 
   return (
@@ -54,7 +123,24 @@ export default function Restaurantes() {
             acao={filtrando ? { onClick: () => { setLocal({ texto: '', cidade: '', estado: '', bairro: '' }); setParams(new URLSearchParams()) }, rotulo: 'Limpar filtros' } : { to: '/onboarding', rotulo: 'Cadastrar restaurante' }}
           />
         ) : (
-          <div className={`space-y-6 transition-opacity ${carregando ? 'opacity-60' : ''}`}>{dados.conteudo.map((r) => <CardRestaurante key={r.id} restaurante={r} gradienteLaranja />)}</div>
+          <div className={`space-y-6 transition-opacity ${carregando ? 'opacity-60' : ''}`}>
+            {dados.conteudo.map((r) => {
+              const resumo = r.chefs?.[0]
+              // O diretório fornece a foto atual da conta; priorize o vínculo do próprio chef.
+              const chefDoDiretorio = chefs.dados?.conteudo.find((c) => c.idRestaurante === r.id)
+                ?? chefs.dados?.conteudo.find((c) => resumo && c.id === resumo.id)
+              const chef = chefDoDiretorio
+                ? {
+                    id: chefDoDiretorio.id,
+                    username: chefDoDiretorio.username,
+                    foto: chefDoDiretorio.foto,
+                    especializacao: chefDoDiretorio.especializacao,
+                  }
+                : resumo
+
+              return <RestauranteComChef key={r.id} restaurante={r} chef={chef} />
+            })}
+          </div>
         )}
       <Paginacao pagina={pagina} total={dados?.totalPaginas ?? 1} onMudar={(p) => { const n = new URLSearchParams(params); if (p === 1) n.delete('pagina'); else n.set('pagina', String(p)); setParams(n) }} />
     </div>

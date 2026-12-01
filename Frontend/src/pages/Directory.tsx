@@ -1,10 +1,9 @@
 import { ChefHat, Salad } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Avatar } from '../components/Photo'
 import { Carregando, ErroApi, EstadoVazio, Paginacao } from '../components/Ui'
 import { ENUMS } from '../data/enums'
-import { qs } from '../lib/api'
+import { qs, urlImagem } from '../lib/api'
 import type { ChefPerfil, NutricionistaResumo, Pagina } from '../lib/apiTipos'
 import { useSeo } from '../lib/seo'
 import { useApi } from '../lib/useApi'
@@ -19,15 +18,23 @@ function Chefs({ esp }: { esp: string }) {
   if (dados.conteudo.length === 0) return <EstadoVazio titulo="Nenhum chef encontrado" texto="Tente outra especialização." />
   return (
     <>
-      <div className={`grid gap-4 lg:grid-cols-2 transition-opacity ${carregando ? 'opacity-60' : ''}`}>
+      <div className={`grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 transition-opacity ${carregando ? 'opacity-60' : ''}`}>
         {dados.conteudo.map((c) => (
-          <article key={c.id} className="card card-hover flex gap-4 p-5">
-            <Avatar className="h-14 w-14" foto={c.foto} alt={`Foto de ${c.username}`} />
-            <div className="min-w-0 flex-1 space-y-1">
-              <h2 className="text-lg font-bold"><Link to={`/chef/${c.id}`} className="hover:text-terra">Chef {c.username}</Link></h2>
-              {c.especializacao && <p className="text-xs font-semibold text-terra">{ENUMS.especializacao[c.especializacao]}</p>}
-              {c.bio && <p className="line-clamp-3 text-sm text-ink-soft">{c.bio}</p>}
-              {c.idRestaurante && <Link to={`/restaurante/${c.idRestaurante}`} className="inline-block text-xs text-ink-faint underline">{c.nomeRestaurante}</Link>}
+          <article key={c.id} className="professional-card-frame group">
+            <div className="professional-card">
+              {urlImagem(c.foto) ? (
+                <img src={urlImagem(c.foto)} alt="" aria-hidden="true" loading="lazy" className="professional-card-image" />
+              ) : (
+                <div className="professional-card-placeholder" aria-hidden="true"><ChefHat size={52} /></div>
+              )}
+              <div className="professional-card-scrim" aria-hidden="true" />
+              <div className="professional-card-frost" aria-hidden="true" />
+              <div className="professional-card-info">
+                <h2 className="font-display text-xl font-bold leading-tight"><Link to={`/chef/${c.id}`} className="hover:text-orange-100">Chef {c.username}</Link></h2>
+                {c.especializacao && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-orange-100">{ENUMS.especializacao[c.especializacao]}</p>}
+                {c.bio && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/95">{c.bio}</p>}
+                {c.idRestaurante && <Link to={`/restaurante/${c.idRestaurante}`} className="mt-3 inline-block text-sm font-semibold text-orange-100 underline decoration-orange-100/60 underline-offset-4">{c.nomeRestaurante}</Link>}
+              </div>
             </div>
           </article>
         ))}
@@ -45,14 +52,22 @@ function Nutricionistas() {
   if (dados.conteudo.length === 0) return <EstadoVazio titulo="Nenhuma nutricionista cadastrada" acao={{ to: '/onboarding', rotulo: 'Criar perfil' }} />
   return (
     <>
-      <div className={`grid gap-4 lg:grid-cols-2 transition-opacity ${carregando ? 'opacity-60' : ''}`}>
+      <div className={`grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 transition-opacity ${carregando ? 'opacity-60' : ''}`}>
         {dados.conteudo.map((n) => (
-          <article key={n.id} className="card card-hover flex gap-4 p-5">
-            <Avatar className="h-14 w-14" foto={n.foto} alt={`Foto de ${n.username}`} />
-            <div className="min-w-0 flex-1 space-y-1">
-              <h2 className="text-lg font-bold">{n.username}</h2>
-              <p className="text-xs font-semibold text-terra">Nutricionista · {n.crn}</p>
-              {n.bio && <p className="line-clamp-3 text-sm text-ink-soft">{n.bio}</p>}
+          <article key={n.id} className="professional-card-frame group">
+            <div className="professional-card">
+              {urlImagem(n.foto) ? (
+                <img src={urlImagem(n.foto)} alt="" aria-hidden="true" loading="lazy" className="professional-card-image" />
+              ) : (
+                <div className="professional-card-placeholder" aria-hidden="true"><Salad size={52} /></div>
+              )}
+              <div className="professional-card-scrim" aria-hidden="true" />
+              <div className="professional-card-frost" aria-hidden="true" />
+              <div className="professional-card-info">
+                <h2 className="font-display text-xl font-bold leading-tight">{n.username}</h2>
+                <p className="mt-1 text-xs font-bold uppercase tracking-wide text-orange-100">Nutricionista · {n.crn}</p>
+                {n.bio && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/95">{n.bio}</p>}
+              </div>
             </div>
           </article>
         ))}
