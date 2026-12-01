@@ -1,13 +1,15 @@
 import { MapPin, Store } from 'lucide-react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { urlImagem } from '../lib/api'
 import { enderecoDe, type RestauranteResumo } from '../lib/apiTipos'
 import { Skeleton } from './Ui'
 
-// A API entrega a capa da conta ligada ao perfil de restaurante.
+// A API entrega a foto de capa cadastrada na tabela restaurante_imagem.
 export default function CardRestaurante({ restaurante: r, variante = 'grade', gradienteLaranja = false }: { restaurante?: RestauranteResumo; variante?: 'grade' | 'carrossel'; gradienteLaranja?: boolean }) {
   const destaque = variante === 'carrossel'
+  const [falhaImagem, setFalhaImagem] = useState(false)
   if (!r) return <Skeleton className={destaque ? 'h-72 sm:h-80' : 'h-64'} />
   const local = [r.bairro, r.cidade].filter(Boolean).join(' · ')
   const endereco = enderecoDe(r)
@@ -45,12 +47,12 @@ export default function CardRestaurante({ restaurante: r, variante = 'grade', gr
     <article
       onPointerMove={acompanharMouse}
       onPointerLeave={resetarInclinacao}
-      className={`group card restaurant-promo-card flex min-h-[24rem] flex-col overflow-hidden sm:flex-row ${gradienteLaranja ? 'restaurant-orange-gradient' : ''}`}
+      className={`group card restaurant-promo-card ${destaque ? 'restaurant-promo-card--carousel' : ''} flex ${destaque ? 'min-h-[32rem] sm:min-h-[34rem]' : 'min-h-[24rem]'} flex-col overflow-hidden sm:flex-row ${gradienteLaranja ? 'restaurant-orange-gradient' : ''}`}
     >
-      <div className="restaurant-promo-visual relative min-h-64 w-full shrink-0 sm:min-h-[24rem] sm:w-1/2">
+      <div className={`restaurant-promo-visual relative w-full shrink-0 sm:w-1/2 ${destaque ? 'min-h-[20rem] sm:min-h-[34rem]' : 'min-h-64 sm:min-h-[24rem]'}`}>
         <Link to={`/restaurante/${r.id}`} aria-label={`Ver ${r.nome}`} className="restaurant-promo-image-card">
-          {imagem ? (
-            <img src={imagem} alt={`Fachada ou ambiente de ${r.nome}`} loading="lazy" className="restaurant-promo-image" />
+          {imagem && !falhaImagem ? (
+            <img src={imagem} alt={`Fachada ou ambiente de ${r.nome}`} loading="lazy" className="restaurant-promo-image" onError={() => setFalhaImagem(true)} />
           ) : (
             <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-950 via-orange-800 to-orange-500 text-white/80"><Store size={48} aria-hidden /></span>
           )}
