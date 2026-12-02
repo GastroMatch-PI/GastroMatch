@@ -22,7 +22,12 @@ import com.gastromatch.service.ComentarioService;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Ler comentários é público; comentar, editar e apagar exigem login (e ser o autor). */
+@Tag(name = "Comentários", description = "Comentários e notas das receitas.")
 @RestController
 public class ComentarioController {
 
@@ -32,6 +37,7 @@ public class ComentarioController {
         this.comentarioService = comentarioService;
     }
 
+    @Operation(summary = "Comentários de uma receita", description = "Do mais recente ao mais antigo. Paginado.")
     @GetMapping("/receitas/{id}/comentarios")
     public ResponseEntity<ComentariosDaReceitaResponse> listar(
             @PathVariable Integer id,
@@ -47,6 +53,8 @@ public class ComentarioController {
         return ResponseEntity.ok(comentarioService.listar(id, pageable));
     }
 
+    @Operation(summary = "Comenta uma receita", description = "texto obrigatório; nota (0 a 5) e foto opcionais.")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/receitas/{id}/comentarios")
     public ResponseEntity<ComentarioResponse> criar(@AuthenticationPrincipal Integer usuarioId,
                                                     @PathVariable Integer id,
@@ -55,6 +63,8 @@ public class ComentarioController {
         return ResponseEntity.created(URI.create("/receitas/" + id + "/comentarios")).body(criado);
     }
 
+    @Operation(summary = "Edita um comentário", description = "Só o autor.")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/comentarios/{id}")
     public ResponseEntity<ComentarioResponse> atualizar(@AuthenticationPrincipal Integer usuarioId,
                                                         @PathVariable Integer id,
@@ -62,6 +72,8 @@ public class ComentarioController {
         return ResponseEntity.ok(comentarioService.atualizar(usuarioId, id, request));
     }
 
+    @Operation(summary = "Apaga um comentário", description = "Só o autor.")
+    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/comentarios/{id}")
     public ResponseEntity<Void> excluir(@AuthenticationPrincipal Integer usuarioId, @PathVariable Integer id) {
         comentarioService.excluir(usuarioId, id);
