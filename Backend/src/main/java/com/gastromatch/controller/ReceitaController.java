@@ -23,7 +23,12 @@ import com.gastromatch.entity.enums.PerfilAlimentar;
 import com.gastromatch.entity.enums.TipoRefeicao;
 import com.gastromatch.service.ReceitaService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Leitura pública de receitas (não exige login). */
+@Tag(name = "Receitas (leitura)", description = "Listagem com filtros, detalhe com nutrição e opções de filtro. Públicas.")
 @RestController
 @RequestMapping("/receitas")
 public class ReceitaController {
@@ -36,6 +41,7 @@ public class ReceitaController {
         this.receitaService = receitaService;
     }
 
+    @Operation(summary = "Lista receitas", description = "Filtros: texto, tempoMax, dificuldade, tipo, ocasiao, perfil, metodo, ingredientes (ids). Paginado.")
     @GetMapping
     public ResponseEntity<PaginaResponse<ReceitaResumoResponse>> listar(
             @RequestParam(required = false) String texto,
@@ -59,6 +65,7 @@ public class ReceitaController {
         return ResponseEntity.ok(receitaService.listar(filtro, pageable));
     }
 
+    @Operation(summary = "Detalhe de uma receita", description = "Ingredientes, etapas com dicas e nutrição. Com ?porcoes=N (1 a 100) recalcula as quantidades.")
     @GetMapping("/{id}")
     public ResponseEntity<ReceitaDetalheResponse> detalhar(
             @PathVariable Integer id,
@@ -68,6 +75,7 @@ public class ReceitaController {
         return ResponseEntity.ok(receitaService.detalhar(id, porcoes));
     }
 
+    @Operation(summary = "Opções dos filtros de receita", description = "Valores possíveis de cada filtro, para montar a tela de busca.")
     @GetMapping("/filtros")
     public ResponseEntity<ReceitaFiltrosResponse> filtros() {
         return ResponseEntity.ok(receitaService.listarFiltrosDisponiveis());

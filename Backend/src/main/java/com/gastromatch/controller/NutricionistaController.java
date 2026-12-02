@@ -21,7 +21,12 @@ import com.gastromatch.service.NutricionistaService;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Cadastro e perfil da nutricionista logada (exige login) e diretório público. */
+@Tag(name = "Nutricionistas", description = "Perfil de nutricionista da conta e diretório público.")
 @RestController
 @RequestMapping("/nutricionistas")
 public class NutricionistaController {
@@ -32,23 +37,30 @@ public class NutricionistaController {
         this.nutricionistaService = nutricionistaService;
     }
 
+    @Operation(summary = "Cria o perfil de nutricionista da conta", description = "crn obrigatório. 409 se o CRN já existir.")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<NutricionistaResponse> criar(@AuthenticationPrincipal Integer usuarioId,
                                                        @Valid @RequestBody CadastroNutricionistaRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(nutricionistaService.criarPerfil(usuarioId, request));
     }
 
+    @Operation(summary = "Perfil de nutricionista da conta logada", description = "404 se a conta não for nutricionista.")
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/me")
     public ResponseEntity<NutricionistaResponse> meuPerfil(@AuthenticationPrincipal Integer usuarioId) {
         return ResponseEntity.ok(nutricionistaService.meuPerfil(usuarioId));
     }
 
+    @Operation(summary = "Edita o perfil de nutricionista da conta", description = "Troca bio e crn.")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/me")
     public ResponseEntity<NutricionistaResponse> atualizar(@AuthenticationPrincipal Integer usuarioId,
                                                            @Valid @RequestBody CadastroNutricionistaRequest request) {
         return ResponseEntity.ok(nutricionistaService.atualizarPerfil(usuarioId, request));
     }
 
+    @Operation(summary = "Lista as nutricionistas", description = "Diretório público, paginado.")
     @GetMapping
     public ResponseEntity<PaginaResponse<NutricionistaResumoResponse>> listar(
             @RequestParam(defaultValue = "0") int pagina,
@@ -56,6 +68,7 @@ public class NutricionistaController {
         return ResponseEntity.ok(nutricionistaService.listar(Paginacao.de(pagina, tamanho, Sort.by("id"))));
     }
 
+    @Operation(summary = "Perfil público de uma nutricionista")
     @GetMapping("/{id}")
     public ResponseEntity<NutricionistaResumoResponse> perfilPublico(@PathVariable Integer id) {
         return ResponseEntity.ok(nutricionistaService.buscar(id));

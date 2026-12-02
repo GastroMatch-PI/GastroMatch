@@ -23,7 +23,12 @@ import com.gastromatch.service.ChefService;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Perfil de chef da conta logada (exige login) e diretório público de chefs (só leitura). */
+@Tag(name = "Chefs", description = "Perfil de chef da conta e diretório público de chefs.")
 @RestController
 @RequestMapping("/chefs")
 public class ChefController {
@@ -34,17 +39,22 @@ public class ChefController {
         this.chefService = chefService;
     }
 
+    @Operation(summary = "Cria o perfil de chef da conta", description = "Uma conta tem no máximo um perfil profissional. idRestaurante é opcional.")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<ChefResponse> criar(@AuthenticationPrincipal Integer usuarioId,
                                               @Valid @RequestBody CadastroChefRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(chefService.criarPerfil(usuarioId, request));
     }
 
+    @Operation(summary = "Perfil de chef da conta logada", description = "404 se a conta não for chef.")
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/me")
     public ResponseEntity<ChefResponse> meuPerfil(@AuthenticationPrincipal Integer usuarioId) {
         return ResponseEntity.ok(chefService.meuPerfil(usuarioId));
     }
 
+    @Operation(summary = "Lista os chefs", description = "Diretório público, paginado. Filtro opcional por especializacao.")
     @GetMapping
     public ResponseEntity<PaginaResponse<ChefPerfilResponse>> listar(
             @RequestParam(required = false) Especializacao especializacao,
@@ -54,11 +64,13 @@ public class ChefController {
                 Paginacao.de(pagina, tamanho, Sort.by("id"))));
     }
 
+    @Operation(summary = "Perfil público de um chef")
     @GetMapping("/{id}")
     public ResponseEntity<ChefPerfilResponse> perfilPublico(@PathVariable Integer id) {
         return ResponseEntity.ok(chefService.perfilPublico(id));
     }
 
+    @Operation(summary = "Receitas de um chef", description = "Lista paginada das receitas publicadas pelo chef.")
     @GetMapping("/{id}/receitas")
     public ResponseEntity<PaginaResponse<ReceitaResumoResponse>> receitasDoChef(
             @PathVariable Integer id,
@@ -68,6 +80,8 @@ public class ChefController {
         return ResponseEntity.ok(chefService.listarReceitas(id, pageable));
     }
 
+    @Operation(summary = "Edita o perfil de chef da conta", description = "Troca bio, especializacao e idRestaurante.")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/me")
     public ResponseEntity<ChefResponse> ajustarPerfil(@AuthenticationPrincipal Integer usuarioId,
                                                         @Valid @RequestBody CadastroChefRequest request) {
