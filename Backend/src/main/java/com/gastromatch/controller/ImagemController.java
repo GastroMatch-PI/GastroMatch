@@ -21,7 +21,12 @@ import org.springframework.web.multipart.MultipartFile;
 import com.gastromatch.dto.ImagemResponse;
 import com.gastromatch.service.ImagemService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Envio (com login) e leitura (pública) de imagens de receita, etapa e comentário. */
+@Tag(name = "Imagens", description = "Envio e leitura de imagens (receita, etapa, comentário).")
 @RestController
 @RequestMapping("/imagens")
 public class ImagemController {
@@ -32,6 +37,8 @@ public class ImagemController {
         this.imagemService = imagemService;
     }
 
+    @Operation(summary = "Envia uma imagem", description = "multipart, campo arquivo; JPG, PNG ou WEBP até 5 MB. Devolve { url }.")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ImagemResponse> enviar(@RequestParam("arquivo") MultipartFile arquivo) {
         try {
@@ -42,6 +49,7 @@ public class ImagemController {
         }
     }
 
+    @Operation(summary = "Mostra uma imagem enviada")
     @GetMapping("/{nome}")
     public ResponseEntity<Resource> baixar(@PathVariable String nome) {
         Resource imagem = imagemService.abrir(nome);

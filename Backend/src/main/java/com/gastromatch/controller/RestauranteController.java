@@ -22,7 +22,12 @@ import com.gastromatch.service.RestauranteService;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Cadastro e perfil do restaurante da conta logada (exige login) e diretório público com mapa. */
+@Tag(name = "Restaurantes", description = "Perfil de restaurante da conta e diretório público.")
 @RestController
 @RequestMapping("/restaurantes")
 public class RestauranteController {
@@ -33,23 +38,30 @@ public class RestauranteController {
         this.restauranteService = restauranteService;
     }
 
+    @Operation(summary = "Cria o restaurante da conta", description = "nome e cnpj obrigatórios. latitude e longitude vêm juntas.")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<RestauranteResponse> criar(@AuthenticationPrincipal Integer usuarioId,
                                                      @Valid @RequestBody CadastroRestauranteRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(restauranteService.criarPerfil(usuarioId, request));
     }
 
+    @Operation(summary = "Restaurante da conta logada", description = "404 se a conta não for restaurante.")
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/me")
     public ResponseEntity<RestauranteResponse> meuPerfil(@AuthenticationPrincipal Integer usuarioId) {
         return ResponseEntity.ok(restauranteService.meuPerfil(usuarioId));
     }
 
+    @Operation(summary = "Edita o restaurante da conta", description = "Troca todos os campos: o que não for enviado fica vazio.")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/me")
     public ResponseEntity<RestauranteResponse> atualizar(@AuthenticationPrincipal Integer usuarioId,
                                                          @Valid @RequestBody CadastroRestauranteRequest request) {
         return ResponseEntity.ok(restauranteService.atualizarPerfil(usuarioId, request));
     }
 
+    @Operation(summary = "Lista os restaurantes", description = "Filtros opcionais: texto, cidade, bairro, estado. Paginado.")
     @GetMapping
     public ResponseEntity<PaginaResponse<RestauranteResumoResponse>> listar(
             @RequestParam(required = false) String texto,
@@ -62,6 +74,7 @@ public class RestauranteController {
                 Paginacao.de(pagina, tamanho, Sort.by("nome", "id"))));
     }
 
+    @Operation(summary = "Página de um restaurante", description = "Inclui os chefs que trabalham nele.")
     @GetMapping("/{id}")
     public ResponseEntity<RestauranteDetalheResponse> detalhar(@PathVariable Integer id) {
         return ResponseEntity.ok(restauranteService.detalhar(id));
