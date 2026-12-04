@@ -73,7 +73,7 @@ jobs:
 
       - name: Publicar o relatório de cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cobertura-backend
           path: Backend/target/site/jacoco
@@ -114,7 +114,7 @@ jobs:
         run: npm run build
 
       - name: Publicar o relatório de cobertura
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cobertura-frontend
           path: Frontend/coverage
